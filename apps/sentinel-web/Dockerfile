@@ -20,8 +20,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # The Clerk publishable key is public by design (it ships to browsers); the secret key is runtime-only.
 ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=""
 ARG NEXT_PUBLIC_CLERK_SIGN_IN_URL=""
+# The public origin, for pages rendered at build time (metadata, sign-in redirect).
+ARG APP_URL="http://localhost:3000"
 ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY \
-    NEXT_PUBLIC_CLERK_SIGN_IN_URL=$NEXT_PUBLIC_CLERK_SIGN_IN_URL
+    NEXT_PUBLIC_CLERK_SIGN_IN_URL=$NEXT_PUBLIC_CLERK_SIGN_IN_URL \
+    APP_URL=$APP_URL
 RUN npm run build -w @anomaly/sentinel-web
 
 # One-off job image: applies SQL migrations (needs tsx, which the slim runtime does not have).
