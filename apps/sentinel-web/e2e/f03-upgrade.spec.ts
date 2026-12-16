@@ -10,10 +10,10 @@ test.describe("F03 client upgrades", () => {
     await a11y(page);
   });
 
-  test("F03-N1 checkout without billing connected says so", async ({ page }) => {
+  test("F03-N1 plans are bought in the NEXORA Console", async ({ page }) => {
     await page.goto("/app/usage");
-    await page.getByRole("button", { name: "Choose Pro" }).click();
-    await expect(page.getByText("Billing is not connected yet.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Choose Pro" })).toHaveAttribute("href", "https://console.onenexora.com/billing");
+    await expect(page.getByRole("link", { name: "Open billing in the Console" })).toHaveAttribute("href", "https://console.onenexora.com/billing");
   });
 
   test("F03-N2 current plan is marked and cannot be re-chosen", async ({ page }) => {

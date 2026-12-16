@@ -36,9 +36,11 @@ test.describe("F04 developer scans via API", () => {
   });
 
   test("F04-N3 webhooks and internal endpoints refuse unsigned calls", async ({ request }) => {
-    expect((await request.post("/api/webhooks/stripe", { data: {} })).status()).toBe(400);
+    // Without NEXORA_SYNC_SECRET the plan receiver does not exist; with it, an unsigned push is 401.
+    expect([401, 404]).toContain((await request.post("/api/internal/org-plan", { data: {} })).status());
     expect((await request.post("/api/webhooks/clerk", { data: {} })).status()).toBe(400);
     expect((await request.get("/api/internal/usage?org=org_demo")).status()).toBe(401);
     expect((await request.get("/api/cron/purge")).status()).toBe(401);
+    expect((await request.get("/api/cron/sync-plans")).status()).toBe(401);
   });
 });

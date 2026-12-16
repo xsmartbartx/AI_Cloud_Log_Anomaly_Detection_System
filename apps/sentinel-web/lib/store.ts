@@ -13,7 +13,7 @@ import { SEVERITY_ORDER, meetsThreshold, sendAlert, validateWebhookUrl, type Ale
  * and every SQL statement is scoped by ctx.org.id. There is no query path without it.
  */
 export type Ctx = { org: Org; member: Member };
-export type Org = { id: string; clerkOrgId: string; name: string; plan: PlanId; interval: "month" | "year"; retainSamples: boolean; trackNew: boolean; stripeCustomerId: string | null; subscriptionStatus: string | null };
+export type Org = { id: string; clerkOrgId: string; name: string; plan: PlanId; interval: "month" | "year"; retainSamples: boolean; trackNew: boolean };
 export type Member = { id: string; clerkUserId: string; email: string; role: Role };
 export type ScanRow = { id: string; source: "web" | "api"; lineCount: number; byteCount: number; flaggedCount: number; durationMs: number; createdAt: string; findings: Finding[] | null };
 export type ApiKey = { id: string; name: string; prefix: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null };
@@ -30,7 +30,7 @@ const iso = (v: unknown) => new Date(v as string).toISOString();
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const orgFromRow = (r: R): Org => ({
   id: r.id, clerkOrgId: r.clerk_org_id, name: r.name, plan: r.plan, interval: r.billing_interval,
-  retainSamples: r.retain_samples, trackNew: !!r.track_new, stripeCustomerId: r.stripe_customer_id, subscriptionStatus: r.subscription_status,
+  retainSamples: r.retain_samples, trackNew: !!r.track_new,
 });
 
 export function compileRule(pattern: string) {

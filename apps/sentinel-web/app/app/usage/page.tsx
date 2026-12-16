@@ -1,12 +1,17 @@
 import { Card, QuotaMeter } from "@/components/ui/card";
 import { PricingTable } from "@/components/marketing/pricing-table";
+import { requireCtx } from "@/lib/auth";
+import { consoleBillingUrl } from "@/lib/core-plan";
 import { store } from "@/lib/store";
-import { PortalButton } from "@/components/app/portal-button";
 
 export const metadata = { title: "Usage and plan · Linegist" };
 
 export default async function Usage() {
   const u = await (await store()).usage();
+  const ctx = await requireCtx();
+  // Without an organization the user has a personal workspace (keyed by user id), which NEXORA does not bill.
+  const personal = !ctx.org.clerkOrgId.startsWith("org_");
+  const billing = consoleBillingUrl();
   return (
     <div className="space-y-6">
       <h1 className="text-xl">Usage and plan</h1>
@@ -16,9 +21,18 @@ export default async function Usage() {
       </Card>
       <section>
         <h2 className="text-lg">Change plan</h2>
-        <p className="mt-1 text-sm text-muted">Checkout and plan changes are handled by Stripe. Cancel any time from the billing portal.</p>
-        <PricingTable currentPlan={u.plan.id} checkout />
-        <PortalButton />
+        {personal ? (
+          <p className="mt-1 text-sm text-muted">
+            Plans belong to an organization. Create or switch to one in NEXORA, then choose its plan in the Console.
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-muted">
+            Linegist is billed with your other NEXORA products in the Console. Buy, change or cancel a plan there; it
+            applies here within a minute.{" "}
+            <a href={billing} className="font-semibold text-link hover:underline">Open billing in the Console</a>
+          </p>
+        )}
+        <PricingTable currentPlan={u.plan.id} buyHref={personal ? undefined : billing} />
       </section>
     </div>
   );
