@@ -23,6 +23,7 @@ name: linegist
 
 services:
   db:
+    mem_limit: 512m
     image: postgres:16-alpine
     logging: *logging
     restart: unless-stopped
@@ -56,6 +57,7 @@ services:
       DATABASE_URL: postgresql://linegist:${POSTGRES_PASSWORD}@db:5432/linegist
 
   app:
+    mem_limit: 448m
     build:
       context: ../..
       dockerfile: apps/sentinel-web/Dockerfile
