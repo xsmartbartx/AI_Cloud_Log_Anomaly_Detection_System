@@ -8,13 +8,14 @@ type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
 /**
  * Find or create the org and member rows for a verified identity. The common case, a returning
  * member whose role has not changed, is two reads and no writes, and never calls the identity provider.
- * getEmail is only called when a member row is created.
+ * getEmail is only called when a member row is created. A new org starts on the plan NEXORA Core already
+ * told us about (lib/core-plan.ts), or Free.
  */
 export async function provision(db: Db, who: Identity, getEmail: () => Promise<string | undefined>): Promise<{ org: Row; member: Row }> {
   let org = (await db.query<Row>("select * from organizations where clerk_org_id=$1", [who.clerkOrgId]))[0];
   if (!org) {
     org = (await db.query<Row>(
-      `insert into organizations (clerk_org_id, name, plan) values ($1,$2,$3)
+      `insert into organizations (clerk_org_id, name, plan) values ($1,$2,coalesce((select plan from core_plans where clerk_org_id=$1), $3))
        on conflict (clerk_org_id) do update set updated_at = organizations.updated_at returning *`, [who.clerkOrgId, who.orgName, who.plan ?? "free"]))[0];
   }
   let member = (await db.query<Row>("select id, clerk_user_id, email, role from members where org_id=$1 and clerk_user_id=$2", [org.id, who.clerkUserId]))[0];

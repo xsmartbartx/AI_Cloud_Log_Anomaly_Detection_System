@@ -59,8 +59,11 @@ curl -I https://linegist.onenexora.com/api/health               # 200 over HTTPS
 
 ## 5. Webhooks
 
+Billing has no webhook here: plans are bought in the NEXORA Console and Core pushes each organization's plan to
+`https://linegist.onenexora.com/api/internal/org-plan`, signed with `NEXORA_SYNC_SECRET` (the same value as
+`SENTINEL_SYNC_SECRET` in Core).
+
 Point these at the public host (details in `replica/setup-checklist.md`):
-- Stripe: `https://linegist.onenexora.com/api/webhooks/stripe`
 - Clerk: `https://linegist.onenexora.com/api/webhooks/clerk`
 
 ## 6. Scheduled jobs
@@ -68,10 +71,12 @@ Point these at the public host (details in `replica/setup-checklist.md`):
 ```bash
 sudo crontab -e
 0 3 * * *   /opt/linegist/deploy/oci/purge.sh  >> /var/log/linegist-purge.log  2>&1
+17 * * * *  /opt/linegist/deploy/oci/sync-plans.sh >> /var/log/linegist-sync-plans.log 2>&1
 30 3 * * *  /opt/linegist/deploy/oci/backup.sh >> /var/log/linegist-backup.log 2>&1
 ```
 
 - `purge.sh` deletes retained findings older than 30 days. It runs inside the app container, so the secret never appears on a command line.
+- `sync-plans.sh` pulls every organization's plan from NEXORA Core, so a push missed while Linegist was down heals within the hour. An organization Core does not list is on Free.
 - `backup.sh` writes a compressed `pg_dump` to `/var/backups/linegist` (override with `BACKUP_DIR`; the folder is private, mode 700, files mode 600) and keeps the newest 14. It dumps to a plain file first and checks that `pg_dump` succeeded and finished, so a failed dump exits with an error and **never deletes older backups**. **A backup on the same VM is not enough.** Copy the files off it, for example to OCI Object Storage with the OCI CLI (which you configure), or to another machine. Run it once by hand and look at the file before trusting the schedule.
 
 Restore (the dump uses `--clean --if-exists`, so it works on a database that already has the tables). Stop the app so nothing writes during the restore, and the whole restore runs as one transaction that stops at the first error:
