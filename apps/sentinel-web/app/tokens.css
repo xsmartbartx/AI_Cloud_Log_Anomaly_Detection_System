@@ -40,7 +40,7 @@
   --motion-ease: cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-nx-theme]) {
     --c-bg: #09090b;
     --c-bg-canvas: #050506;
     --c-surface: #18181b;
@@ -65,7 +65,8 @@
     --c-sev-low-bg: #1a2438;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-nx-theme="dark"]:not([data-theme="light"]) {
   --c-bg: #09090b;
   --c-bg-canvas: #050506;
   --c-surface: #18181b;

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ScanLine, History, ListChecks, Gauge, KeyRound, Settings, AlignLeft } from "lucide-react";
+import { LayoutDashboard, ScanLine, History, ListChecks, Gauge, KeyRound, Settings, AlignLeft, Building2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const NAV = [
@@ -14,12 +14,16 @@ const NAV = [
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 
-const TITLES: Record<string, string> = Object.fromEntries(NAV.map((n) => [n.href, n.label]));
+// Only for the platform owner (the layout decides; the owner pages check again and 404 for anyone else).
+const OWNER_NAV = { href: "/app/owner", label: "All organizations", icon: Building2, exact: false };
 
-export function AppShell({ org, user, children }: { org: string; user: string; children: React.ReactNode }) {
+const TITLES: Record<string, string> = Object.fromEntries([...NAV, OWNER_NAV].map((n) => [n.href, n.label]));
+
+export function AppShell({ org, user, owner = false, children }: { org: string; user: string; owner?: boolean; children: React.ReactNode }) {
   const path = usePathname();
+  const nav = owner ? [...NAV, OWNER_NAV] : NAV;
   const active = (n: (typeof NAV)[number]) => (n.exact ? path === n.href : path.startsWith(n.href));
-  const crumb = NAV.find(active);
+  const crumb = nav.find(active);
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -34,7 +38,7 @@ export function AppShell({ org, user, children }: { org: string; user: string; c
       </header>
       <div className="mx-auto flex max-w-app flex-col md:flex-row">
         <nav aria-label="App" className="flex gap-1 overflow-x-auto border-b border-border bg-bg px-2 py-2 md:sticky md:top-12 md:h-[calc(100vh-48px)] md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-3 md:py-4">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
