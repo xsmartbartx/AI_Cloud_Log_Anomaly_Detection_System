@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/ui/card";
 import { Table, Th, Td } from "@/components/ui/table";
 import { ago, n } from "@/components/app/format";
 import { store } from "@/lib/store";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "History · Linegist" };
 
@@ -10,7 +11,7 @@ export default async function History() {
   const scans = await (await store()).listScans();
   return (
     <div className="space-y-4">
-      <h1 className="text-xl">History</h1>
+      <PageHeader title="History" />
       {scans.length === 0 ? (
         <EmptyState title="No scans yet" body="Completed scans appear here with counts. Log text is not kept unless retention is on." />
       ) : (

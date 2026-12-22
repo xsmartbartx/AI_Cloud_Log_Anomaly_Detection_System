@@ -4,6 +4,7 @@ import { Table, Th, Td } from "@/components/ui/table";
 import { n } from "@/components/app/format";
 import { getDb } from "@/lib/db";
 import { OWNER_PAGE_SIZE, ownerOrgs, ownerOverview, requireOwner } from "@/lib/owner";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "All organizations · Linegist", robots: { index: false } };
 
@@ -18,10 +19,7 @@ export default async function OwnerPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl">All organizations</h1>
-        <p className="mt-1 text-sm text-muted">Read-only. Every view here is recorded in the owner audit trail.</p>
-      </div>
+      <PageHeader title="All organizations" description="Read-only. Every view here is recorded in the owner audit trail." />
       <div className="grid gap-4 sm:grid-cols-4">
         <StatTile label="Organizations" value={n(overview.organizations)} />
         <StatTile label="People" value={n(overview.people)} />

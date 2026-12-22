@@ -5,6 +5,7 @@ import { Table, Th, Td } from "@/components/ui/table";
 import { ago, n } from "@/components/app/format";
 import { getDb } from "@/lib/db";
 import { ownerOrg, requireOwner } from "@/lib/owner";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Organization · Linegist", robots: { index: false } };
 
@@ -18,10 +19,10 @@ export default async function OwnerOrgPage({ params }: { params: Promise<{ orgId
   return (
     <div className="space-y-6">
       <Link href="/app/owner" className="text-sm text-link underline">← All organizations</Link>
-      <div>
-        <h1 className="text-xl">{org.name}</h1>
-        <p className="mt-1 text-sm text-muted">Read-only · <span className="font-mono">{org.clerkOrgId}</span> · created {org.createdAt.toISOString().slice(0, 10)}</p>
-      </div>
+      <PageHeader
+        title={org.name}
+        description={<>Read-only · <span className="font-mono">{org.clerkOrgId}</span> · created {org.createdAt.toISOString().slice(0, 10)}</>}
+      />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile label="Plan" value={org.plan.charAt(0).toUpperCase() + org.plan.slice(1)} note={org.subscriptionStatus ? `${org.interval}ly · ${org.subscriptionStatus}` : "no subscription"} />
         <StatTile label="Scans, last 30 days" value={n(data.last30.scans)} note={`${n(data.last30.flagged)} lines flagged`} />

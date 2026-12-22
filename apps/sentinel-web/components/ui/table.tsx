@@ -2,7 +2,8 @@ import { cn } from "@/lib/cn";
 
 export function Table({ className, ...rest }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    // relative: a hidden (sr-only) heading is positioned, and would otherwise widen the page.
+    <div className="relative overflow-x-auto rounded-lg border border-border">
       <table className={cn("w-full text-left text-sm", className)} {...rest} />
     </div>
   );
