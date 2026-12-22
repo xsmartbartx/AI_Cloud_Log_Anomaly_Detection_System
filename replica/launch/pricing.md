@@ -29,7 +29,7 @@ Five tiers is two more than the three-tier guideline. They are live on NEXORA, s
 | Starter | one person, occasional incidents |
 | Pro | a small team, custom rules |
 | Business | several teams, CI on every deploy, priority support |
-| Scale | heavy CI use, SLA available |
+| Scale | heavy CI use |
 
 ## Billing complaints fixed in the product
 

@@ -13,7 +13,7 @@ export const PLANS: Plan[] = [
   { id: "starter", name: "Starter", monthly: 9, scans: 150, perks: ["Everything in Free", "API access"] },
   { id: "pro", name: "Pro", monthly: 29, scans: 1_500, perks: ["Everything in Starter", "Custom rules"] },
   { id: "business", name: "Business", monthly: 79, scans: 7_500, perks: ["Everything in Pro", "Priority support"] },
-  { id: "scale", name: "Scale", monthly: 249, scans: 40_000, perks: ["Everything in Business", "SLA available"] },
+  { id: "scale", name: "Scale", monthly: 249, scans: 40_000, perks: ["Everything in Business"] },
 ];
 
 export const YEARLY_DISCOUNT = 0.2;
