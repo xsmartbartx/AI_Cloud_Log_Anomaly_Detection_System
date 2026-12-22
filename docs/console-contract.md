@@ -97,6 +97,6 @@ curl -s -H "x-nexora-timestamp: $TS" -H "x-nexora-signature: $SIG" "https://line
 
 ## Open questions for the Console owner
 
-1. **Who owns billing?** Today Linegist runs its own Stripe checkout and keeps the plan in its database. If the Console should own billing and entitlements instead, Linegist would read the plan from the Console (the opposite direction) and this endpoint would only report usage.
+1. **Who owns billing?** Answered: NEXORA Core. Plans are bought in the Console; Linegist has no Stripe code. Core pushes an organization's plan to `POST /api/internal/org-plan` (body `{clerk_org_id, product: "sentinel", plan_id, as_of, current_period_end, complimentary}`, signed `HMAC-SHA256(NEXORA_SYNC_SECRET, "<X-Nexora-Timestamp>.<raw body>")` in `X-Nexora-Signature`), and Linegist pulls the full list hourly from Core's `GET /v1/internal/entitlements/sentinel` (signed over `GET <path>`). An update older than the last applied `as_of` is ignored; an organization missing from the pulled list is on Free. This endpoint only reports usage.
 2. **Key rotation:** is a short overlap window (two accepted secrets) needed?
 3. **Bulk reads:** does the Console need all organizations at once (an admin overview)? That would be a second endpoint with pagination.

@@ -1,4 +1,4 @@
-# Setup checklist: Clerk, Stripe, Console, database, host
+# Setup checklist: Clerk, billing, Console, database, host
 
 For you to do. Claude does not create accounts, type passwords or keys, or buy anything. Do the steps in order; each ends with a check I can run once the values are in `apps/sentinel-web/.env.local`.
 
@@ -35,24 +35,18 @@ Product name in the examples: **Linegist**, host `linegist.onenexora.com`, hoste
 
 **Check, with the dev server and keys in place:** sign in; open `/app`; confirm you land on the dashboard as the right role; delete a test user in Clerk and confirm their member row disappears (`select * from members`); confirm `/app` signed out redirects to sign-in. Then the three open must-haves can be closed: SSO sign-in, the `/go` redirect, and org roles.
 
-## 3. Stripe (test mode first)
+## 3. Billing (in NEXORA Core)
 
-1. Stripe account, **test mode**. Copy the secret key to `STRIPE_SECRET_KEY` (`sk_test_...`).
-2. Create 4 products and 8 recurring prices in USD (yearly is monthly x12 x 0.8):
+Linegist has no Stripe account, prices or webhook of its own: plans are bought in the NEXORA Console, and Core
+tells Linegist each organization's plan.
 
-| plan | monthly | yearly | env vars |
-| --- | --- | --- | --- |
-| Starter | $9.00 | $86.40 | `STRIPE_PRICE_STARTER_MONTH`, `STRIPE_PRICE_STARTER_YEAR` |
-| Pro | $29.00 | $278.40 | `STRIPE_PRICE_PRO_MONTH`, `STRIPE_PRICE_PRO_YEAR` |
-| Business | $79.00 | $758.40 | `STRIPE_PRICE_BUSINESS_MONTH`, `STRIPE_PRICE_BUSINESS_YEAR` |
-| Scale | $249.00 | $2,390.40 | `STRIPE_PRICE_SCALE_MONTH`, `STRIPE_PRICE_SCALE_YEAR` |
+1. Generate one secret (`openssl rand -hex 32`). Put it in Linegist's `.env` as `NEXORA_SYNC_SECRET` and in
+   Core's `.env.prod` as `SENTINEL_SYNC_SECRET`, then restart both.
+2. Add the hourly pull to cron (`deploy/oci/sync-plans.sh`, see `deploy/oci/README.md`).
 
-   Use each price's `price_...` id as the value. The free plan needs no Stripe object.
-3. **Webhook:** endpoint `https://linegist.onenexora.com/api/webhooks/stripe` (or `stripe listen --forward-to localhost:3000/api/webhooks/stripe` locally; its `whsec_...` goes in `STRIPE_WEBHOOK_SECRET`). Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`.
-4. **Customer portal:** Settings, Billing, Customer portal. Turn on **cancel subscription** (immediately or at period end), **update plan**, and invoice history. Turn on **upcoming renewal** emails (Settings, Billing, Subscriptions and emails).
-5. Test cards: `4242 4242 4242 4242` succeeds; `4000 0000 0000 0002` is declined.
-
-**Check:** with keys in `.env.local`, sign in, Usage and plan, Choose Pro, pay with the test card, return; confirm the org's plan becomes `pro` (`select plan, subscription_status from organizations`). Try a second checkout while subscribed: expect the "use Manage billing" message. Cancel in the portal and confirm the plan returns to `free`. Decline test: no plan change. I can run the webhook replay and idempotency checks against your test account.
+**Check:** buy a plan for an organization in the Console (or add the org to `NEXORA_COMPLIMENTARY_ORG_IDS` in
+Core); within a minute `select plan from organizations where clerk_org_id='org_...'` shows it, and Usage and plan
+shows it. Run `sync-plans.sh` by hand once and expect HTTP 200.
 
 ## 4. Console contract (with whoever owns the NEXORA Console)
 

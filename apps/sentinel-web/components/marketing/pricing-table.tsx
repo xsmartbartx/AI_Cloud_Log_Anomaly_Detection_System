@@ -5,25 +5,12 @@ import { Check } from "lucide-react";
 import { PLANS, yearlyPrice } from "@/lib/plans";
 import { cn } from "@/lib/cn";
 
-export function PricingTable({ currentPlan, checkout }: { currentPlan?: string; checkout?: boolean }) {
+/**
+ * Plans are bought in the NEXORA Console (one billing account for every NEXORA product). `buyHref` is where a
+ * paid plan's button goes once signed in; on the marketing site the buttons start the sign-up instead.
+ */
+export function PricingTable({ currentPlan, buyHref }: { currentPlan?: string; buyHref?: string }) {
   const [yearly, setYearly] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function choose(plan: string) {
-    setBusy(plan);
-    setError(null);
-    try {
-      const res = await fetch("/api/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan, interval: yearly ? "year" : "month" }) });
-      const data = await res.json();
-      if (res.ok && data.url) window.location.href = data.url;
-      else setError(data.message ?? "Could not start checkout.");
-    } catch {
-      setError("Could not reach billing. Try again.");
-    } finally {
-      setBusy(null);
-    }
-  }
   return (
     <div className="mt-8">
       <div role="group" aria-label="Billing interval" className="inline-flex rounded-md border border-border-input p-0.5 text-sm">
@@ -55,10 +42,10 @@ export function PricingTable({ currentPlan, checkout }: { currentPlan?: string; 
               </ul>
               {current ? (
                 <p className="mt-5 text-center text-sm font-semibold text-link">Current plan</p>
-              ) : checkout && p.monthly > 0 ? (
-                <button type="button" disabled={busy !== null} onClick={() => choose(p.id)} className="mt-5 inline-flex h-9 items-center justify-center rounded-md border border-border-input text-sm font-semibold hover:bg-canvas disabled:opacity-50">
-                  {busy === p.id ? "Opening checkout" : "Choose " + p.name}
-                </button>
+              ) : buyHref && p.monthly > 0 ? (
+                <a href={buyHref} className="mt-5 inline-flex h-9 items-center justify-center rounded-md border border-border-input text-sm font-semibold hover:bg-canvas">
+                  {"Choose " + p.name}
+                </a>
               ) : (
                 <Link href="/go" className="mt-5 inline-flex h-9 items-center justify-center rounded-md border border-border-input text-sm font-semibold hover:bg-canvas">
                   {p.monthly === 0 ? "Start free" : "Choose " + p.name}
@@ -68,7 +55,6 @@ export function PricingTable({ currentPlan, checkout }: { currentPlan?: string; 
           );
         })}
       </div>
-      {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
     </div>
   );
 }

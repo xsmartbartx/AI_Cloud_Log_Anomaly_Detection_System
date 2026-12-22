@@ -38,17 +38,16 @@ Useful variants: `DEMO_ROLE=member` signs in as a member, `DEMO_PLAN=scale` star
 
 ```bash
 npm test -w @anomaly/detector                 # detector unit tests
-npm test -w @anomaly/sentinel-web             # store, billing, auth, export, pattern tests
+npm test -w @anomaly/sentinel-web             # store, plan sync, auth, export, pattern tests
 npm run test:e2e -w @anomaly/sentinel-web     # Playwright (uses your installed Chrome); 38 tests incl. axe in light and dark
 npm run test:e2e:prod -w @anomaly/sentinel-web  # production build against a real Postgres (needs DATABASE_URL, migrations applied)
-npm run check:stripe -w @anomaly/sentinel-web   # checks your Stripe test setup; prints pass/fail only, never keys
 ```
 
 CI (`.github/workflows/ci.yml`) runs the unit tests, build, typecheck, `npm audit` on production dependencies, the e2e suite, and the production-build smoke against Postgres 16 on every PR.
 
 ## Configure
 
-Copy `apps/sentinel-web/.env.example` to `apps/sentinel-web/.env.local` and fill it in. Keys go only there and in the host's settings, never in git. Full step-by-step for Clerk, Stripe, the Console contract, database, host and DNS: [`replica/setup-checklist.md`](replica/setup-checklist.md). Production requires Clerk and `DATABASE_URL`; without them the app refuses to start rather than falling back to the demo user.
+Copy `apps/sentinel-web/.env.example` to `apps/sentinel-web/.env.local` and fill it in. Keys go only there and in the host's settings, never in git. Full step-by-step for Clerk, the Console contract, database, host and DNS: [`replica/setup-checklist.md`](replica/setup-checklist.md). Production requires Clerk and `DATABASE_URL`; without them the app refuses to start rather than falling back to the demo user.
 
 Database migrations are plain SQL in `apps/sentinel-web/db/migrations`, applied with `npm run db:migrate -w @anomaly/sentinel-web`.
 
@@ -57,7 +56,7 @@ Database migrations are plain SQL in `apps/sentinel-web/db/migrations`, applied 
 Everything that does not need an account is done. Still open, and needs people or accounts:
 
 - Clerk sign-in, the `/go` redirect from NEXORA and organization roles tested against a real instance
-- Stripe checkout, portal, cancel and webhooks tested against a real test account (products and prices exist in the NEXORA test sandbox; ids and keys go in `.env.local`)
+- Plan sync with NEXORA Core (Linegist has no billing of its own: plans are bought in the NEXORA Console and Core pushes them to `POST /api/internal/org-plan`; `GET /api/cron/sync-plans` pulls them hourly)
 - The NEXORA Console contract for the signed usage endpoint (`GET /api/internal/usage`)
 - A trademark lawyer's view on the name (see [`replica/brand.md`](replica/brand.md): no exact match at USPTO, EUIPO or WIPO, one letter from Lingvist; Canada not searched)
 - NEXORA's Terms and Privacy reviewed, listing every processor

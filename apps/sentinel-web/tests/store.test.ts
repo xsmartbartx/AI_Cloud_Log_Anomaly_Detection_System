@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createPgliteDb, migrate, type Db } from "../lib/db";
 import { createStore, compileRule, orgFromRow, sha256, type Ctx } from "../lib/store";
 import { ForbiddenError } from "../lib/authz";
-import { applyStripeEvent, canStartCheckout } from "../lib/billing";
 import { applyClerkEvent } from "../lib/clerk-events";
 import { provision } from "../lib/provision";
 import { noopIfForbidden } from "../lib/safe-action";
@@ -121,21 +120,6 @@ test("api key hash lookup", async () => {
   assert.equal((await db.query("select 1 from api_keys where key_hash=$1", [secret])).length, 0); // plain key never stored
 });
 
-test("stripe webhook is idempotent and maps plans", async () => {
-  process.env.STRIPE_PRICE_PRO_MONTH = "price_pro_m";
-  const ctx = await mkCtx("bill1");
-  await db.query("update organizations set stripe_customer_id='cus_1' where id=$1", [ctx.org.id]);
-  const evt = { id: "evt_1", type: "customer.subscription.updated", data: { object: { id: "sub_1", customer: "cus_1", status: "active", items: { data: [{ price: { id: "price_pro_m" } }] } } } };
-  assert.equal(await applyStripeEvent(db, evt), "applied");
-  assert.equal(await applyStripeEvent(db, evt), "duplicate");
-  let [o] = await db.query<{ plan: string; subscription_status: string }>("select plan, subscription_status from organizations where id=$1", [ctx.org.id]);
-  assert.deepEqual([o.plan, o.subscription_status], ["pro", "active"]);
-  await applyStripeEvent(db, { id: "evt_2", type: "customer.subscription.deleted", data: { object: { customer: "cus_1" } } });
-  [o] = await db.query("select plan, subscription_status from organizations where id=$1", [ctx.org.id]);
-  assert.deepEqual([o.plan, o.subscription_status], ["free", "canceled"]);
-  assert.equal(await applyStripeEvent(db, { id: "evt_3", type: "something.else", data: { object: {} } }), "ignored");
-});
-
 test("deleting an organization removes its data", async () => {
   const ctx = await mkCtx("gdpr1");
   const a = createStore(db, ctx);
@@ -149,28 +133,6 @@ test("deleting an organization removes its data", async () => {
 });
 
 // ---- review fixes ----
-
-test("a failed Stripe handler rolls back the event record so the retry is applied", async () => {
-  process.env.STRIPE_PRICE_PRO_MONTH = "price_pro_m";
-  const a = await mkCtx("tx-a");
-  const b = await mkCtx("tx-b");
-  await db.query("update organizations set stripe_customer_id='cus_tx_a' where id=$1", [a.org.id]);
-  await db.query("update organizations set stripe_subscription_id='sub_tx' where id=$1", [b.org.id]); // makes A's update violate a unique constraint
-  const evt = { id: "evt_tx", type: "customer.subscription.updated", data: { object: { id: "sub_tx", customer: "cus_tx_a", status: "active", items: { data: [{ price: { id: "price_pro_m" } }] } } } };
-
-  await assert.rejects(() => applyStripeEvent(db, evt));
-  assert.equal((await db.query("select 1 from webhook_events where id='evt_tx'")).length, 0, "event must not be recorded when the handler failed");
-
-  await db.query("update organizations set stripe_subscription_id=null where id=$1", [b.org.id]);
-  assert.equal(await applyStripeEvent(db, evt), "applied"); // Stripe's retry now succeeds
-  const [o] = await db.query<{ plan: string }>("select plan from organizations where id=$1", [a.org.id]);
-  assert.equal(o.plan, "pro");
-});
-
-test("checkout is refused while a subscription is active", () => {
-  for (const s of ["active", "trialing", "past_due"]) assert.equal(canStartCheckout(s), false, s);
-  for (const s of [null, "canceled", "incomplete_expired"]) assert.equal(canStartCheckout(s), true, String(s));
-});
 
 test("scan detail: not kept vs nothing stood out", async () => {
   const a = createStore(db, await mkCtx("detail1"));
