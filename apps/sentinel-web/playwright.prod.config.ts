@@ -18,6 +18,10 @@ export default defineConfig({
     port: PORT,
     reuseExistingServer: false,
     timeout: 240_000,
-    env: { DATABASE_URL: process.env.DATABASE_URL ?? "", NODE_ENV: "production" },
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL ?? "",
+      NODE_ENV: "production",
+      NEXORA_SYNC_SECRET: "smoke-test-only", // turns the plan push on, so the test sees it refuse an unsigned call
+    },
   },
 });

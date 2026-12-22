@@ -23,7 +23,7 @@ export default async function OwnerOrgPage({ params }: { params: Promise<{ orgId
         <p className="mt-1 text-sm text-muted">Read-only · <span className="font-mono">{org.clerkOrgId}</span> · created {org.createdAt.toISOString().slice(0, 10)}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile label="Plan" value={org.plan.charAt(0).toUpperCase() + org.plan.slice(1)} note={org.subscriptionStatus ? `${org.interval}ly · ${org.subscriptionStatus}` : "no subscription"} />
+        <StatTile label="Plan" value={org.plan.charAt(0).toUpperCase() + org.plan.slice(1)} note={org.complimentary ? "complimentary" : org.paidUntil ? `paid until ${org.paidUntil.toISOString().slice(0, 10)}` : "no subscription"} />
         <StatTile label="Scans, last 30 days" value={n(data.last30.scans)} note={`${n(data.last30.flagged)} lines flagged`} />
         <StatTile label="Keeps samples" value={org.retainSamples ? "Yes" : "No"} />
       </div>

@@ -11,8 +11,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
-    "check:stripe": "tsx scripts/check-stripe.ts"
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts"
   },
   "dependencies": {
     "@anomaly/detector": "*",
@@ -24,7 +23,6 @@
     "re2": "^1.27.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "stripe": "^23.0.0",
     "svix": "^2.8.0",
     "zod": "^4.6.7"
   },

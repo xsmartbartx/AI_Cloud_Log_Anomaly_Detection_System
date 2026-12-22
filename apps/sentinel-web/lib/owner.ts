@@ -69,7 +69,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function ownerOrg(db: Db, owner: string, id: string) {
   if (!UUID.test(id)) return null;
-  const [o] = await db.query<Record<string, any>>("select * from organizations where id=$1", [id]);
+  const [o] = await db.query<Record<string, any>>(
+    `select o.*, c.period_end as paid_until, coalesce(c.complimentary, false) as complimentary
+       from organizations o left join core_plans c on c.clerk_org_id = o.clerk_org_id where o.id=$1`, [id]);
   if (!o) return null;
   const members = await db.query<Record<string, any>>("select email, role, created_at from members where org_id=$1 order by created_at", [id]);
   const keys = await db.query<Record<string, any>>("select name, prefix, last_used_at, revoked_at, created_at from api_keys where org_id=$1 order by created_at desc", [id]);
@@ -78,8 +80,8 @@ export async function ownerOrg(db: Db, owner: string, id: string) {
     "select count(*) as scans, coalesce(sum(flagged_count),0) as flagged from scans where org_id=$1 and created_at > now() - interval '30 days'", [id]);
   await recordOwnerEvent(db, owner, "org", id);
   return {
-    org: { id: o.id as string, name: o.name as string, clerkOrgId: o.clerk_org_id as string, plan: o.plan as string, interval: o.billing_interval as string,
-      subscriptionStatus: (o.subscription_status as string | null) ?? null, retainSamples: !!o.retain_samples, createdAt: new Date(o.created_at) },
+    org: { id: o.id as string, name: o.name as string, clerkOrgId: o.clerk_org_id as string, plan: o.plan as string,
+      paidUntil: o.paid_until ? new Date(o.paid_until) : null, complimentary: o.complimentary as boolean, retainSamples: !!o.retain_samples, createdAt: new Date(o.created_at) },
     members: members.map((m) => ({ email: m.email as string, role: m.role as string, createdAt: new Date(m.created_at) })),
     keys: keys.map((k) => ({ name: k.name as string, prefix: k.prefix as string, lastUsedAt: k.last_used_at ? new Date(k.last_used_at) : null, revoked: !!k.revoked_at })),
     usage: usage.map((u) => ({ period: u.period as string, scans: n(u.scans_used) })),

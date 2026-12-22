@@ -1,6 +1,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { createPgliteDb, migrate, type Db } from "../lib/db";
+import { applyCorePlan } from "../lib/core-plan";
 import { isPlatformOwner, ownerOrg, ownerOrgs, ownerOverview, ownerPin } from "../lib/owner";
 
 let db: Db;
@@ -40,6 +41,17 @@ test("the owner sees every organization and every read is audited", async () => 
   assert.ok(rows.every((r) => r.clerk_user_id === "user_boss"));
   assert.equal(rows[0].subject, "overview");
   assert.equal(rows[3].org_id, found.items[0].id);
+});
+
+test("an organization's page says whether Core reported its plan as paid or complimentary", async () => {
+  const [o] = await db.query<{ id: string }>("insert into organizations (clerk_org_id, name) values ('org_plan','org_plan') returning id");
+  const plan = async () => { const org = (await ownerOrg(db, "user_boss", o.id))!.org; return [org.plan, org.paidUntil?.toISOString().slice(0, 10) ?? null, org.complimentary]; };
+  assert.deepEqual(await plan(), ["free", null, false]);
+  await applyCorePlan(db, { clerkOrgId: "org_plan", plan: "pro", asOf: 1, periodEnd: Date.UTC(2027, 0, 31) / 1000, complimentary: false });
+  assert.deepEqual(await plan(), ["pro", "2027-01-31", false]);
+  await applyCorePlan(db, { clerkOrgId: "org_plan", plan: "scale", asOf: 2, periodEnd: null, complimentary: true });
+  assert.deepEqual(await plan(), ["scale", null, true]);
+  await db.query("delete from organizations where id=$1", [o.id]);
 });
 
 test("the audit trail outlives a deleted organization", async () => {
