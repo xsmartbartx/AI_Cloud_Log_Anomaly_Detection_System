@@ -59,7 +59,7 @@ test.describe("production build", () => {
   });
 
   test("webhooks and internal endpoints refuse unsigned calls", async ({ request }) => {
-    expect((await request.post("/api/webhooks/stripe", { data: {} })).status()).toBe(400);
+    expect((await request.post("/api/internal/org-plan", { data: {} })).status()).toBe(401);
     expect((await request.post("/api/webhooks/clerk", { data: {} })).status()).toBe(400);
     expect((await request.get("/api/internal/usage?org=x")).status()).toBe(401);
     expect((await request.get("/api/cron/purge")).status()).toBe(401);
