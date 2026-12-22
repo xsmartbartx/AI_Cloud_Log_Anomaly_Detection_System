@@ -7,6 +7,7 @@ import { store } from "@/lib/store";
 import { requireCtx } from "@/lib/auth";
 import { can } from "@/lib/authz";
 import { revokeKeyAction } from "@/lib/actions";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "API keys · Linegist" };
 
@@ -15,10 +16,7 @@ export default async function Keys() {
   const manage = can(member.role, "keys:write");
   return (
     <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-xl">API keys</h1>
-        <p className="mt-1 text-sm text-muted">Use a key to scan from scripts and CI. See the <a className="text-link underline" href="/docs">quickstart</a>.</p>
-      </div>
+      <PageHeader title="API keys" description={<>Use a key to scan from scripts and CI. See the <a className="text-link underline" href="/docs">quickstart</a>.</>} />
       {manage ? <KeyForm /> : <p className="text-sm text-muted">Only owners and admins can create or revoke keys.</p>}
       {keys.length === 0 ? (
         <EmptyState title="No keys yet" body="Create a key to call the API. Keys are shown once, so store them somewhere safe." />

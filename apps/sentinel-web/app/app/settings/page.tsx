@@ -6,6 +6,7 @@ import { requireCtx } from "@/lib/auth";
 import { can } from "@/lib/authz";
 import { retentionAction, trackNewAction } from "@/lib/actions";
 import { AlertForm } from "@/components/app/alert-form";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Settings · Linegist" };
 
@@ -14,7 +15,7 @@ export default async function Settings() {
   const manage = can(member.role, "settings:write");
   return (
     <div className="max-w-3xl space-y-8">
-      <h1 className="text-xl">Settings</h1>
+      <PageHeader title="Settings" />
       <Card className="p-5">
         <h2 className="text-lg">Organization</h2>
         <p className="mt-1 text-sm text-muted">{org.name}</p>

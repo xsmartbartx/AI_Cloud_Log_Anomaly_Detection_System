@@ -8,6 +8,7 @@ import { store } from "@/lib/store";
 import { requireCtx } from "@/lib/auth";
 import { can } from "@/lib/authz";
 import { deleteRuleAction, toggleRuleAction } from "@/lib/actions";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Rules · Linegist" };
 
@@ -18,10 +19,7 @@ export default async function Rules() {
   const ignoreRules = custom.filter((r) => r.kind === "ignore");
   return (
     <div className="max-w-4xl space-y-8">
-      <div>
-        <h1 className="text-xl">Rules</h1>
-        <p className="mt-1 text-sm text-muted">Rules flag lines by pattern. Patterns are case-insensitive and limited to 200 characters.</p>
-      </div>
+      <PageHeader title="Rules" description="Rules flag lines by pattern. Patterns are case-insensitive and limited to 200 characters." />
       <section className="space-y-3">
         <h2 className="text-lg">Your rules</h2>
         {manage ? <RuleForm /> : <p className="text-sm text-muted">Only owners and admins can add or change rules.</p>}

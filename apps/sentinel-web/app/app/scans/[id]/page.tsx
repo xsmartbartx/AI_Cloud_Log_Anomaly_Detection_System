@@ -6,6 +6,7 @@ import { n } from "@/components/app/format";
 import { store } from "@/lib/store";
 import { requireCtx } from "@/lib/auth";
 import { can } from "@/lib/authz";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default async function ScanDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,10 +14,10 @@ export default async function ScanDetail({ params }: { params: Promise<{ id: str
   if (!scan) notFound();
   return (
     <div className="max-w-4xl space-y-4">
-      <div>
-        <h1 className="text-xl">Scan <span className="font-mono">{scan.id}</span></h1>
-        <p className="mt-1 text-sm text-muted">{n(scan.lineCount)} lines · {scan.flaggedCount} flagged · {scan.durationMs} ms · via {scan.source}</p>
-      </div>
+      <PageHeader
+        title={<>Scan <span className="font-mono">{scan.id}</span></>}
+        description={<>{n(scan.lineCount)} lines · {scan.flaggedCount} flagged · {scan.durationMs} ms · via {scan.source}</>}
+      />
       {scan.findings === null ? (
         <EmptyState
           title="Findings were not kept"

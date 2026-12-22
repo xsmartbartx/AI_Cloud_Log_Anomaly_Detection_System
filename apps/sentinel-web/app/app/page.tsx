@@ -3,6 +3,7 @@ import { Card, EmptyState, QuotaMeter, StatTile } from "@/components/ui/card";
 import { Table, Th, Td } from "@/components/ui/table";
 import { ago, n } from "@/components/app/format";
 import { store } from "@/lib/store";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Overview · Linegist" };
 
@@ -14,10 +15,7 @@ export default async function Overview() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl">Overview</h1>
-        <Link href="/app/scan" className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover">New scan</Link>
-      </div>
+      <PageHeader title="Overview" action={<Link href="/app/scan" className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover">New scan</Link>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile label="Scans this month" value={n(usage.used)} note={`of ${n(usage.limit)}`} />
         <StatTile label="Lines scanned" value={n(lines)} />
