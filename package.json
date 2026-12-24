@@ -22,5 +22,8 @@
   "devDependencies": {
     "@prisma/client": "^7.10.1",
     "prisma": "^7.10.1"
+  },
+  "overrides": {
+    "mysql2": "^3.25.0"
   }
 }
